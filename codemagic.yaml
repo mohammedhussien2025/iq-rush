@@ -1,4 +1,5 @@
 
+
 workflows:
   iq-rush-android:
     name: IQ Rush Android Build
@@ -6,6 +7,8 @@ workflows:
     instance_type: mac_mini_m2
 
     environment:
+      android_signing:
+        - iq_rush_release
       flutter: stable
 
     scripts:

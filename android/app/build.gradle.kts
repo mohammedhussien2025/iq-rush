@@ -1,3 +1,5 @@
+import java.util.Properties
+import java.io.FileInputStream
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -5,6 +7,31 @@ plugins {
 }
 
 android {
+
+signingConfigs {
+    create("release") {
+        val keystoreProperties = Properties()
+        val keystorePropertiesFile = rootProject.file("key.properties")
+
+        if (keystorePropertiesFile.exists()) {
+            keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+        }
+
+        keyAlias = System.getenv("CM_KEY_ALIAS")
+            ?: keystoreProperties["keyAlias"] as String
+
+        keyPassword = System.getenv("CM_KEY_PASSWORD")
+            ?: keystoreProperties["keyPassword"] as String
+
+        storeFile = file(
+            System.getenv("CM_KEYSTORE_PATH")
+                ?: keystoreProperties["storeFile"] as String
+        )
+
+        storePassword = System.getenv("CM_KEYSTORE_PASSWORD")
+            ?: keystoreProperties["storePassword"] as String
+    }
+}
     namespace = "com.mindquest.mind_quest"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
@@ -29,13 +56,11 @@ android {
         versionName = flutter.versionName
     }
 
-    buildTypes {
-        release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
-        }
+buildTypes {
+    release {
+        signingConfig = signingConfigs.getByName("release")
     }
+}
 }
 
 kotlin {
@@ -43,7 +68,6 @@ kotlin {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
 }
-
 flutter {
     source = "../.."
 }

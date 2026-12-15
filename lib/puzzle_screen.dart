@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import 'domain/models/puzzle.dart';
+import 'presentation/widgets/puzzle_token.dart';
 import 'state/game_controller.dart';
 
 class PuzzleScreen extends StatefulWidget {
@@ -20,8 +21,10 @@ class PuzzleScreen extends StatefulWidget {
 
 class _PuzzleScreenState extends State<PuzzleScreen> {
   int? selectedAnswer;
+
   final TextEditingController numericAnswerController =
-    TextEditingController();
+      TextEditingController();
+
   bool usedHint = false;
   bool showHint = false;
   bool submitting = false;
@@ -35,111 +38,117 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   @override
   Widget build(BuildContext context) {
     final current = puzzle;
-if (current is NumericPuzzle) {
-  final solved = result?.correct == true;
 
-  return Scaffold(
-    appBar: AppBar(
-      title: Text('LEVEL ${widget.level}'),
-    ),
-    body: SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              current.category.name.toUpperCase(),
-              style: const TextStyle(
-                color: purple,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 2,
-              ),
-            ),
-            const SizedBox(height: 15),
-            Text(
-              current.title,
-              style: const TextStyle(
-                fontSize: 27,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 25),
-            Text(
-              current.prompt,
-              style: const TextStyle(fontSize: 19),
-            ),
-            const SizedBox(height: 25),
-            TextField(
-              controller: numericAnswerController,
-              onChanged: (_) => setState(() {}),
-              enabled: !solved && !submitting,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                hintText: 'Enter your answer',
-                filled: true,
-                fillColor: panel,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(15),
-                ),
-              ),
-            ),
-            const SizedBox(height: 15),
-            OutlinedButton(
-              onPressed: solved
-                  ? null
-                  : () => setState(() => showHint = !showHint),
-              child: const Text('SHOW HINT'),
-            ),
-            if (showHint) Text(current.hint),
-            if (result != null) ...[
-              const SizedBox(height: 20),
-              Text(
-                solved ? 'CORRECT!' : 'NOT QUITE!',
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(current.explanation),
-            ],
-            const SizedBox(height: 25),
-            SizedBox(
-              width: double.infinity,
-              height: 55,
-              child: FilledButton(
-                onPressed: submitting
-                    ? null
-                    : solved
-                        ? () {
-                            Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => PuzzleScreen(
-                                  controller: widget.controller,
-                                  level: widget.level + 1,
-                                ),
-                              ),
-                            );
-                          }
-                        : numericAnswerController.text.trim().isEmpty
-                            ? null
-                            : _checkAnswer,
-                child: submitting
-                    ? const CircularProgressIndicator()
-                    : Text(solved ? 'NEXT LEVEL' : 'CHECK ANSWER'),
-              ),
-            ),
-          ],
+    // NUMERIC PUZZLES
+    if (current is NumericPuzzle) {
+      final solved = result?.correct == true;
+
+      return Scaffold(
+        appBar: AppBar(
+          title: Text('LEVEL ${widget.level}'),
         ),
-      ),
-    ),
-  );
-}
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  current.category.name.toUpperCase(),
+                  style: const TextStyle(
+                    color: purple,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 2,
+                  ),
+                ),
+                const SizedBox(height: 15),
+                Text(
+                  current.title,
+                  style: const TextStyle(
+                    fontSize: 27,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 25),
+                Text(
+                  current.prompt,
+                  style: const TextStyle(fontSize: 19),
+                ),
+                const SizedBox(height: 25),
+                TextField(
+                  controller: numericAnswerController,
+                  onChanged: (_) => setState(() {}),
+                  enabled: !solved && !submitting,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    hintText: 'Enter your answer',
+                    filled: true,
+                    fillColor: panel,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 15),
+                OutlinedButton(
+                  onPressed: solved
+                      ? null
+                      : () => setState(() => showHint = !showHint),
+                  child: const Text('SHOW HINT'),
+                ),
+                if (showHint) Text(current.hint),
+                if (result != null) ...[
+                  const SizedBox(height: 20),
+                  Text(
+                    solved ? 'CORRECT!' : 'NOT QUITE!',
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(current.explanation),
+                ],
+                const SizedBox(height: 25),
+                SizedBox(
+                  width: double.infinity,
+                  height: 55,
+                  child: FilledButton(
+                    onPressed: submitting
+                        ? null
+                        : solved
+                            ? () {
+                                Navigator.pushReplacement(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => PuzzleScreen(
+                                      controller: widget.controller,
+                                      level: widget.level + 1,
+                                    ),
+                                  ),
+                                );
+                              }
+                            : numericAnswerController.text.trim().isEmpty
+                                ? null
+                                : _checkAnswer,
+                    child: submitting
+                        ? const CircularProgressIndicator()
+                        : Text(solved ? 'NEXT LEVEL' : 'CHECK ANSWER'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    // OTHER UNSUPPORTED PUZZLES
     if (current is! ChoicePuzzle) {
       return Scaffold(
-        appBar: AppBar(title: Text('LEVEL ${widget.level}')),
+        appBar: AppBar(
+          title: Text('LEVEL ${widget.level}'),
+        ),
         body: const Center(
           child: Text('This puzzle type is coming soon.'),
         ),
@@ -148,6 +157,7 @@ if (current is NumericPuzzle) {
 
     final solved = result?.correct == true;
 
+    // CHOICE AND PATTERN PUZZLES
     return Scaffold(
       appBar: AppBar(
         title: Text('LEVEL ${widget.level}'),
@@ -158,8 +168,10 @@ if (current is NumericPuzzle) {
             child: Center(
               child: Row(
                 children: [
-                  const Icon(Icons.monetization_on,
-                      color: Color(0xFFFFC857)),
+                  const Icon(
+                    Icons.monetization_on,
+                    color: Color(0xFFFFC857),
+                  ),
                   const SizedBox(width: 5),
                   Text('${widget.controller.progress.coins}'),
                 ],
@@ -204,6 +216,7 @@ if (current is NumericPuzzle) {
               ),
               const SizedBox(height: 20),
 
+              // QUESTION CONTAINER
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
@@ -212,13 +225,60 @@ if (current is NumericPuzzle) {
                   borderRadius: BorderRadius.circular(22),
                   border: Border.all(color: Colors.white10),
                 ),
-                child: Text(
-                  current.prompt,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    height: 1.6,
-                    fontWeight: FontWeight.w500,
-                  ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      current.prompt,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        height: 1.6,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+
+                    // PATTERN QUESTION SHAPES
+                    if (current.layout == ChoiceLayout.pattern) ...[
+                      const SizedBox(height: 22),
+                      Center(
+                        child: Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 10,
+                          runSpacing: 10,
+                          children: [
+                            ...current.leadTokens.map(
+                              (token) => PuzzleToken(
+                                token: token,
+                                size: 44,
+                              ),
+                            ),
+                            Container(
+                              width: 44,
+                              height: 44,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: const Color(0xFFFFC857),
+                                  width: 2,
+                                ),
+                              ),
+                              child: const Text(
+                                '?',
+                                style: TextStyle(
+                                  fontSize: 25,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFFFFC857),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
 
@@ -235,9 +295,11 @@ if (current is NumericPuzzle) {
               ),
               const SizedBox(height: 14),
 
+              // ANSWER OPTIONS
               ...List.generate(current.options.length, (index) {
                 final isSelected = selectedAnswer == index;
-                final isCorrect = solved && index == current.correctIndex;
+                final isCorrect =
+                    solved && index == current.correctIndex;
 
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 11),
@@ -253,7 +315,7 @@ if (current is NumericPuzzle) {
                         color: isCorrect
                             ? const Color(0xFF164D45)
                             : isSelected
-                                ? purple.withOpacity(0.18)
+                                ? purple.withValues(alpha: 0.18)
                                 : panel,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
@@ -285,15 +347,24 @@ if (current is NumericPuzzle) {
                             ),
                           ),
                           const SizedBox(width: 13),
+
                           Expanded(
-                            child: Text(
-                              current.options[index],
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
+                            child: current.layout == ChoiceLayout.pattern
+                                ? Center(
+                                    child: PuzzleToken(
+                                      token: current.optionTokens[index],
+                                      size: 48,
+                                    ),
+                                  )
+                                : Text(
+                                    current.options[index],
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
                           ),
+
                           if (isCorrect)
                             const Icon(
                               Icons.check_circle,
@@ -308,6 +379,7 @@ if (current is NumericPuzzle) {
 
               const SizedBox(height: 10),
 
+              // HINT BUTTON
               OutlinedButton.icon(
                 onPressed: solved
                     ? null
@@ -338,6 +410,7 @@ if (current is NumericPuzzle) {
                 ),
               ],
 
+              // RESULT
               if (result != null) ...[
                 const SizedBox(height: 18),
                 Container(
@@ -381,6 +454,7 @@ if (current is NumericPuzzle) {
 
               const SizedBox(height: 22),
 
+              // CHECK ANSWER / NEXT LEVEL
               SizedBox(
                 width: double.infinity,
                 height: 55,
@@ -434,26 +508,29 @@ if (current is NumericPuzzle) {
       ),
     );
   }
-@override
-void dispose() {
-  numericAnswerController.dispose();
-  super.dispose();
-}
-Future<void> _checkAnswer() async {
-  final currentPuzzle = puzzle;
-  late final String rawAnswer;
 
-  if (currentPuzzle is ChoicePuzzle) {
-    if (selectedAnswer == null) return;
-    rawAnswer = '$selectedAnswer';
-  } else if (currentPuzzle is NumericPuzzle) {
-    rawAnswer = numericAnswerController.text.trim();
-    if (rawAnswer.isEmpty) return;
-  } else {
-    return;
+  @override
+  void dispose() {
+    numericAnswerController.dispose();
+    super.dispose();
   }
 
-  setState(() => submitting = true);
+  Future<void> _checkAnswer() async {
+    final currentPuzzle = puzzle;
+    late final String rawAnswer;
+
+    if (currentPuzzle is ChoicePuzzle) {
+      if (selectedAnswer == null) return;
+      rawAnswer = '$selectedAnswer';
+    } else if (currentPuzzle is NumericPuzzle) {
+      rawAnswer = numericAnswerController.text.trim();
+      if (rawAnswer.isEmpty) return;
+    } else {
+      return;
+    }
+
+    setState(() => submitting = true);
+
     try {
       final answer = await widget.controller.submitCampaign(
         puzzle: puzzle,
@@ -473,7 +550,9 @@ Future<void> _checkAnswer() async {
       setState(() => submitting = false);
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not check answer: $error')),
+        SnackBar(
+          content: Text('Could not check answer: $error'),
+        ),
       );
     }
   }
